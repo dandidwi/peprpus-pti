@@ -1,0 +1,703 @@
+This file is a merged representation of a subset of the codebase, containing specifically included files, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Only files matching these patterns are included: README.md, SETUP.md
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+README.md
+SETUP.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="SETUP.md">
+# 🛠️ Panduan Setup Development — Perpustakaan
+
+Panduan lengkap setup proyek dari **nol** di PC baru (Windows).
+
+---
+
+## 📦 Prerequisites
+
+Install dulu sebelum mulai:
+
+### 1. PHP 8.2+ dengan ekstensi wajib
+
+Download dari [windows.php.net](https://windows.php.net/download/) (pilih **VS17 x64 Thread Safe**).
+
+Ekstensi yang wajib aktif di `php.ini` (hapus `;` di depannya):
+```ini
+extension=curl
+extension=fileinfo
+extension=gd
+extension=mbstring
+extension=openssl
+extension=pdo_mysql
+extension=zip
+```
+
+Cek setelah install:
+```powershell
+php -v
+php -m
+```
+
+### 2. Composer
+
+Download dari [getcomposer.org](https://getcomposer.org/download/). Installer Windows, ikuti wizard.
+
+Cek: `composer -V`
+
+### 3. Node.js 18+ & npm
+
+Download dari [nodejs.org](https://nodejs.org) (pilih **LTS**).
+
+Cek: `node -v` dan `npm -v`
+
+### 4. Podman Desktop
+
+Download dari [podman-desktop.io](https://podman-desktop.io/). Install, jalankan sekali, dan pastikan WSL2 backend aktif.
+
+Cek: `podman -v`
+
+### 5. podman-compose (opsional tapi disarankan)
+
+```powershell
+pip install podman-compose
+```
+
+Cek: `podman-compose -v`
+
+### 6. Git
+
+Download dari [git-scm.com](https://git-scm.com/).
+
+Cek: `git -v`
+
+---
+
+## 🚀 Langkah 1 — Clone Repo
+
+```powershell
+git clone https://gitlab.com/Bimawahy/devops1.git
+cd devops1
+git checkout dandy
+```
+
+Pastikan struktur folder:
+```
+devops1/
+├── compose.yaml
+├── README.md
+├── SETUP.md
+└── perpustakaan-app/
+```
+
+---
+
+## 🐬 Langkah 2 — Start MariaDB via Podman
+
+### 2a. Inisialisasi Podman machine (sekali saja per PC)
+
+```powershell
+podman machine list
+```
+
+Kalau kosong (belum ada machine):
+
+```powershell
+podman machine init
+podman machine start
+```
+
+Kalau sudah ada tapi mati:
+
+```powershell
+podman machine start
+```
+
+### 2b. Jalankan container MariaDB
+
+**Dari root repo** (`devops1/`, tempat `compose.yaml` berada):
+
+```powershell
+podman-compose up -d
+```
+
+Atau kalau `podman-compose` tidak dikenali:
+
+```powershell
+podman compose up -d
+```
+
+### 2c. Verifikasi
+
+```powershell
+podman ps
+```
+
+Harus muncul:
+
+```
+CONTAINER ID  IMAGE  ...  STATUS       PORTS                   NAMES
+xxxxxxx       mariadb:lts  ...  Up X minutes  0.0.0.0:3306->3306/tcp  perpus-mariadb
+```
+
+Kalau `STATUS` bukan `Up` → cek log: `podman logs perpus-mariadb`
+
+### 2d. Cek koneksi dari dalam container
+
+```powershell
+podman exec -it perpus-mariadb mariadb -u perpus_user -pperpus_pass perpustakaan_db -e "SHOW TABLES;"
+```
+
+Harusnya keluar daftar tabel. Kalau masih kosong (belum migrate), itu normal — lanjut ke Langkah 3.
+
+---
+
+## 🏗️ Langkah 3 — Setup Laravel
+
+### 3a. Masuk ke folder aplikasi
+
+```powershell
+cd perpustakaan-app
+```
+
+Pastikan ada file `artisan`:
+```powershell
+dir artisan
+```
+
+### 3b. Install dependency PHP
+
+```powershell
+composer install
+```
+
+### 3c. Copy `.env.example` → `.env`
+
+```powershell
+copy .env.example .env
+```
+
+### 3d. Generate app key
+
+```powershell
+php artisan key:generate
+```
+
+### 3e. Edit `.env` — isi bagian database
+
+Buka `.env` dengan editor (VSCode, Notepad++, dll). Cari bagian:
+
+```env
+DB_CONNECTION=sqlite
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=laravel
+# DB_USERNAME=root
+# DB_PASSWORD=
+```
+
+Ubah jadi:
+
+```env
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=perpustakaan_db
+DB_USERNAME=perpus_user
+DB_PASSWORD=perpus_pass
+```
+
+> ⚠️ **Penting:**
+> - Hapus tanda `#` di depan
+> - **Tanpa spasi** di sekitar `=` (`DB_HOST=127.0.0.1`, bukan `DB_HOST = 127.0.0.1`)
+> - `DB_HOST=127.0.0.1` karena Laravel jalan **di host Windows**, bukan di dalam container
+> - Kalau nanti Laravel dipindah ke dalam container, baru ganti jadi `DB_HOST=mariadb`
+
+### 3f. Migrate & seed database
+
+```powershell
+php artisan migrate --seed
+```
+
+Output yang diharapkan:
+```
+INFO  Running migrations.
+...
+INFO  Seeding database.
+Database\Seeders\UserSeeder ............ DONE
+Database\Seeders\CategorySeeder ........ DONE
+Database\Seeders\BookSeeder ............ DONE
+Database\Seeders\LoanSeeder ............ DONE
+```
+
+### 3g. Verifikasi database
+
+```powershell
+php artisan tinker
+```
+
+Di dalam tinker:
+```php
+\App\Models\User::count();        // = 8
+\App\Models\Book::count();        // = 20
+\App\Models\Loan::count();        // = 5
+exit
+```
+
+Kalau semua angka cocok → database ✅.
+
+---
+
+## 🎨 Langkah 4 — Setup Frontend
+
+### 4a. Install dependency JS
+
+```powershell
+npm install
+```
+
+### 4b. Build aset (production mode)
+
+```powershell
+npm run build
+```
+
+Atau, kalau mau **auto-rebuild saat edit Vue** (development):
+
+```powershell
+npm run dev
+```
+
+Jalankan `npm run dev` di **terminal terpisah** (biarkan tetap berjalan).
+
+---
+
+## 🚀 Langkah 5 — Jalankan Aplikasi
+
+Dari folder `perpustakaan-app`:
+
+```powershell
+php artisan serve
+```
+
+Buka browser: **http://localhost:8000**
+
+---
+
+## ✅ Test Login
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@perpus.test` | `password123` |
+| Pustakawan | `pustakawan1@perpus.test` | `password123` |
+| Anggota | `anggota1@perpus.test` | `password123` |
+
+**Hasil yang diharapkan:**
+- Login admin → redirect ke `/admin/dashboard`
+- Login anggota → redirect ke `/anggota/dashboard`
+- Akses `/admin/dashboard` sebagai anggota → **403 Forbidden**
+- Akses `/admin/dashboard` tanpa login → redirect ke `/login`
+
+---
+
+## 🔄 Alur Harian Setelah Setup
+
+Setiap kali mau ngoding, dari root repo:
+
+```powershell
+# 1. Pastikan Podman machine & MariaDB jalan
+podman machine start
+podman ps                          # harus ada perpus-mariadb Up
+
+# 2. Kalau MariaDB mati, nyalakan
+podman-compose up -d
+
+# 3. Tarik update terbaru
+git pull origin dandy
+
+# 4. Masuk folder aplikasi
+cd perpustakaan-app
+
+# 5. Terminal 1: jalankan Laravel
+php artisan serve
+
+# 6. Terminal 2: jalankan Vite (auto-reload)
+npm run dev
+```
+
+---
+
+## 🆘 Troubleshooting
+
+| Error | Penyebab | Fix |
+|---|---|---|
+| `Could not open input file: artisan` | Bukan di folder `perpustakaan-app` | `cd perpustakaan-app` |
+| `SQLSTATE[HY000] [2002] Connection refused` | MariaDB belum jalan | `podman-compose up -d` |
+| `Access denied for user 'perpus_user'` | Kredensial `.env` ≠ `compose.yaml` | Samakan `DB_USERNAME`/`DB_PASSWORD` dengan `MARIADB_USER`/`MARIADB_PASSWORD` |
+| `Unknown database 'perpustakaan_db'` | Container dibuat tapi env beda | `podman-compose down -v` lalu `podman-compose up -d` (hapus volume) |
+| `Cannot add foreign key constraint` | Urutan migration salah | Pastikan `categories` < `books` < `loans` di `database/migrations/` |
+| `Route [admin.dashboard] not defined` | `routes/web.php` belum lengkap | Cek route `admin.dashboard` dan `anggota.dashboard` ada |
+| `Target class [role] does not exist` | Middleware belum didaftarkan | Cek alias `role` di `bootstrap/app.php` |
+| Blank page setelah login | Vite belum build | `npm run build` atau `npm run dev` |
+| `Vite manifest not found` | Sama seperti di atas | `npm run build` |
+| `php artisan` gagal karena parse error | Syntax error di suatu file | Jalankan `php -l <file>` untuk cek |
+| Migration error `Out of range value for column 'year'` | Kolom `year` pakai tipe `YEAR` (range 1901-2155) | Ganti ke `smallInteger` di migration (sudah difix) |
+
+---
+
+## 🧹 Reset Total (Nuclear Option)
+
+Kalau benar-benar kacau dan mau mulai dari bersih:
+
+```powershell
+# 1. Hentikan container + hapus volume
+cd "path\ke\devops1"
+podman-compose down -v
+
+# 2. Nyala ulang MariaDB (data fresh)
+podman-compose up -d
+
+# 3. Masuk Laravel, reset DB
+cd perpustakaan-app
+php artisan migrate:fresh --seed
+
+# 4. Rebuild frontend
+npm run build
+```
+
+> ⚠️ `podman-compose down -v` **menghapus semua data** MariaDB. Hanya lakukan kalau memang mau mulai dari nol.
+
+---
+
+## 📞 Bantuan
+
+Kalau nyangkut, kirim ke grup:
+1. Output command yang error (lengkap)
+2. OS yang dipakai (Windows 10/11)
+3. Versi: `php -v`, `node -v`, `podman -v`
+</file>
+
+<file path="README.md">
+# 📚 Sistem Perpustakaan — devops1
+
+Aplikasi perpustakaan berbasis web untuk tugas mata **kuliah**.
+
+Dibangun dengan **Laravel 11 + Vue 3 + Inertia.js + MariaDB**, dijalankan menggunakan **Podman** sebagai container runtime.
+
+---
+
+## 🎯 Fitur
+
+### Sudah Selesai
+- [x] Setup environment (Podman + MariaDB)
+- [x] Skema database (users, categories, books, loans, reservations)
+- [x] Model Eloquent + relasi antar tabel
+- [x] Seeder data dummy (8 user, 5 kategori, 20 buku, 5 loan)
+- [x] Autentikasi (login, register, logout) via Laravel Breeze
+- [x] Role-based access control (Admin, Pustakawan, Anggota, Publik)
+- [x] Middleware `EnsureRole` + redirect setelah login sesuai role
+- [x] Dashboard terpisah untuk admin dan anggota
+
+### Rencana
+- [ ] CRUD Buku (admin/pustakawan)
+- [ ] CRUD Kategori
+- [ ] Manajemen Anggota
+- [ ] Proses Peminjaman & Pengembalian
+- [ ] Perhitungan Denda Otomatis
+- [ ] OPAC publik (katalog tanpa login)
+- [ ] Halaman Riwayat Pinjam (anggota)
+- [ ] Upload cover buku
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Teknologi |
+|---|---|
+| Backend | Laravel 11 (PHP 8.2+) |
+| Frontend | Vue 3 + Inertia.js + Tailwind CSS |
+| Database | MariaDB (via Podman) |
+| Build Tool | Vite |
+| Auth | Laravel Breeze |
+| Container | Podman + podman-compose |
+
+---
+
+## 📁 Struktur Repo
+
+```
+devops1/
+├── compose.yaml              # Konfigurasi Podman (MariaDB)
+├── README.md
+├── SETUP.md                  # Panduan setup lengkap
+└── perpustakaan-app/         # Aplikasi Laravel + Vue
+    ├── app/
+    │   ├── Http/
+    │   │   ├── Controllers/
+    │   │   └── Middleware/
+    │   │       └── EnsureRole.php
+    │   └── Models/
+    │       ├── User.php
+    │       ├── Category.php
+    │       ├── Book.php
+    │       ├── Loan.php
+    │       └── Reservation.php
+    ├── database/
+    │   ├── migrations/
+    │   └── seeders/
+    ├── resources/
+    │   └── js/
+    │       └── Pages/
+    │           ├── Admin/Dashboard.vue
+    │           └── Anggota/Dashboard.vue
+    └── routes/
+        └── web.php
+```
+
+---
+
+## 🚀 Quick Start (PC Baru)
+
+Kalau clone di PC baru (rumah, laptop teman, dll), ikuti panduan lengkap di **[SETUP.md](./SETUP.md)**.
+
+Ringkasan:
+
+```powershell
+# 1. Clone repo
+git clone https://gitlab.com/Bimawahy/devops1.git
+cd devops1
+git checkout dandy
+
+# 2. Start MariaDB
+podman machine start
+podman-compose up -d
+
+# 3. Setup Laravel
+cd perpustakaan-app
+copy .env.example .env
+composer install
+php artisan key:generate
+# (edit .env — isi DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD)
+php artisan migrate --seed
+npm install
+npm run build
+
+# 4. Jalankan
+php artisan serve
+```
+
+Buka: **http://localhost:8000**
+
+---
+
+## 👥 Role Pengguna
+
+| Role | Akses |
+|---|---|
+| **Admin** | Semua fitur + kelola user + pengaturan sistem |
+| **Pustakawan** | Kelola buku, proses peminjaman, lihat laporan |
+| **Anggota** | Lihat katalog, pinjam buku, lihat riwayat sendiri |
+| **Publik** | Lihat katalog saja (tanpa login, belum diimplementasi) |
+
+---
+
+## 🔑 Kredensial Development
+
+**Semua user default password: `password123`**
+
+| Role | Email |
+|---|---|
+| Admin | `admin@perpus.test` |
+| Pustakawan | `pustakawan1@perpus.test` |
+| Pustakawan | `pustakawan2@perpus.test` |
+| Anggota | `anggota1@perpus.test` s/d `anggota5@perpus.test` |
+
+> ⚠️ Kredensial ini **hanya untuk development**. Jangan pakai di production.
+
+---
+
+## 🗄️ Akses Database
+
+**Koneksi dari host (DBeaver / HeidiSQL / TablePlus):**
+
+| Setting | Value |
+|---|---|
+| Host | `127.0.0.1` |
+| Port | `3306` |
+| User | `perpus_user` |
+| Password | `perpus_pass` |
+| Database | `perpustakaan_db` |
+
+**Masuk ke shell MariaDB via terminal:**
+
+```powershell
+podman exec -it perpus-mariadb mariadb -u perpus_user -pperpus_pass perpustakaan_db
+```
+
+**Reset database + seed ulang (hati-hati, data hilang):**
+
+```powershell
+cd perpustakaan-app
+php artisan migrate:fresh --seed
+```
+
+---
+
+## 🌿 Branch Workflow
+
+Tim pakai branch terpisah per orang:
+
+- `main` — branch produksi (jangan push langsung)
+- `dandy`, `bima`, `ichsan` — branch masing-masing anggota
+- `beta`, `FITUR_BARU`, `BUG_FIX` — untuk eksperimen / staging
+
+**Alur kerja:**
+
+```powershell
+# Pindah ke branch sendiri
+git checkout dandy
+
+# Ambil update terbaru
+git pull origin dandy
+
+# ... kerjakan fitur ...
+
+# Commit & push
+git add .
+git commit -m "feat: deskripsi fitur"
+git push origin dandy
+```
+
+Setelah branch stabil, ajukan **Merge Request** ke `main` via GitLab.
+
+---
+
+## 📋 Status Pengerjaan
+
+| Tahap | Status |
+|---|---|
+| 1. Setup Podman + MariaDB | ✅ |
+| 2. Skema Database & Migration | ✅ |
+| 3. Model Eloquent + Relasi | ✅ |
+| 4. Seeder Data Dummy | ✅ |
+| 5. Autentikasi + Role Middleware | ✅ |
+| 6. CRUD Buku | ⏳ Next |
+| 7. CRUD Kategori | ⏳ |
+| 8. Peminjaman & Pengembalian | ⏳ |
+| 9. OPAC Publik | ⏳ |
+| 10. Dokumentasi & Laporan | ⏳ |
+
+---
+
+## 🆘 Troubleshooting
+
+**Q: `php artisan` error "Could not open input file: artisan"**
+A: Kamu bukan di folder `perpustakaan-app`. `cd perpustakaan-app` dulu.
+
+**Q: `SQLSTATE[HY000] [2002] Connection refused`**
+A: MariaDB belum jalan. Cek `podman ps`, harus ada `perpus-mariadb` status `Up`. Kalau belum: `podman-compose up -d`.
+
+**Q: `Vite manifest not found`**
+A: Frontend belum di-build. Jalankan `npm run build`.
+
+**Q: Login sukses tapi blank page**
+A: Sama seperti di atas — `npm run build` atau `npm run dev`.
+
+**Q: `Route [admin.dashboard] not defined`**
+A: `routes/web.php` belum di-update. Cek apakah route `admin.dashboard` dan `anggota.dashboard` ada di file tersebut.
+
+**Q: `Target class [role] does not exist`**
+A: Alias middleware `role` belum didaftarkan di `bootstrap/app.php`.
+
+---
+
+## 📝 Catatan
+
+- `.env` **tidak di-commit** ke repo (berisi kredensial). Setiap PC baru harus copy dari `.env.example` lalu isi manual.
+- `vendor/`, `node_modules/`, `public/build/` juga di-ignore untuk menjaga repo tetap kecil.
+- Kalau `podman-compose` tidak dikenali, install: `pip install podman-compose`, atau pakai `podman compose` (built-in).
+
+---
+
+## 👨‍💻 Tim
+
+- Dandy
+- Bima
+- Ichsan
+
+
+
+# 📚 Sistem Perpustakaan — devops1
+
+Aplikasi perpustakaan berbasis web (Laravel 11 + Vue 3 + Inertia.js + MariaDB).
+
+**Semua dependensi berjalan di dalam container.** Kamu hanya perlu Podman atau Docker di host. Tidak perlu install PHP, Composer, atau Node.js secara global.
+
+---
+
+## 🚀 Quick Start (PC Baru, OS Apa Saja)
+
+Prasyarat: **Podman** (atau Docker) + **Podman Compose** / **Docker Compose**.
+
+```bash
+# 1. Clone repo
+git clone https://gitlab.com/Bimawahy/devops1.git
+cd devops1
+git checkout dandy
+
+# 2. Build image & jalankan semua service
+podman compose up -d --build
+# atau: docker compose up -d --build
+# atau (jika podman-compose): podman-compose up -d --build
+
+# 3. Install dependency PHP & build aset (cukup sekali)
+podman compose exec app composer install
+podman compose exec app npm install
+podman compose exec app npm run build
+
+# 4. Akses aplikasi
+# Buka http://localhost:8000
+</file>
+
+</files>
