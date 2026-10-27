@@ -38,6 +38,9 @@ Route::middleware(['auth', 'role:admin,pustakawan'])->prefix('admin')->name('adm
     Route::get('/dashboard', function () {
         return Inertia::render('Admin/Dashboard');
     })->name('dashboard');
+
+    // INI DIA YANG KEMARIN HILANG, JANGAN DIHAPUS LAGI:
+    Route::resource('books', \App\Http\Controllers\Admin\BookController::class);
 });
 
 // Route profile (bawaan Breeze)

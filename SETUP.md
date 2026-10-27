@@ -50,12 +50,12 @@ Jalankan perintah ini secara berurutan:
 podman exec perpus-app cp .env.example .env
 
 # 2. Ubah konfigurasi Database di dalam .env
-podman exec perpus-app sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=mariadb/' .env
-podman exec perpus-app sed -i 's/^# DB_HOST=.*/DB_HOST=db/' .env
-podman exec perpus-app sed -i 's/^# DB_PORT=.*/DB_PORT=3306/' .env
-podman exec perpus-app sed -i 's/^# DB_DATABASE=.*/DB_DATABASE=perpustakaan_db/' .env
-podman exec perpus-app sed -i 's/^# DB_USERNAME=.*/DB_USERNAME=perpus_user/' .env
-podman exec perpus-app sed -i 's/^# DB_PASSWORD=.*/DB_PASSWORD=perpus_pass/' .env
+- podman exec perpus-app sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=mariadb/' .env
+- podman exec perpus-app sed -i 's/^# DB_HOST=.*/DB_HOST=db/' .env
+- podman exec perpus-app sed -i 's/^# DB_PORT=.*/DB_PORT=3306/' .env
+- podman exec perpus-app sed -i 's/^# DB_DATABASE=.*/DB_DATABASE=perpustakaan_db/' .env
+- podman exec perpus-app sed -i 's/^# DB_USERNAME=.*/DB_USERNAME=perpus_user/' .env
+- podman exec perpus-app sed -i 's/^# DB_PASSWORD=.*/DB_PASSWORD=perpus_pass/' .env
 
 *(Penting: Jangan gunakan `127.0.0.1` untuk DB_HOST. Harus `db` karena Laravel dan MariaDB berjalan di dalam jaringan container yang sama).*
 

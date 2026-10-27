@@ -29,8 +29,7 @@ Semua password user: `password123`
 ## Panduan Cepat
 1. Clone repo: `git clone https://gitlab.com/Bimawahy/devops1.git`
 2. Ikuti panduan setup lengkap di **[SETUP.md](./SETUP.md)**.
-3. Untuk panduan alur kerja kelompok, baca **[WORKFLOW.md](./WORKFLOW.md)**.
-4. Jika error, baca **[TROUBLESHOOTING.md](./TROUBLESHOOTING.md)**.
+3. Jika error, baca **[TROUBLESHOOTING.md](./TROUBLESHOOTING.md)**.
 
 ## Tim Pengembang
 - Dandy
