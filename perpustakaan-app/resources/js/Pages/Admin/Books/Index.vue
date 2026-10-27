@@ -16,69 +16,59 @@ const deleteBook = (id) => {
 <template>
     <Head title="Manajemen Buku" />
     <AuthenticatedLayout>
-        <template #header>
-            <div class="flex justify-between items-center">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">Manajemen Buku</h2>
-                <Link :href="route('admin.books.create')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                    + Tambah Buku
+        <template #header>Data Buku</template>
+
+        <div class="mb-4 flex items-center justify-between">
+            <div class="text-sm text-slate-500">Kelola semua koleksi buku perpustakaan.</div>
+            <Link :href="route('admin.books.create')" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+                + Tambah Buku
+            </Link>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-3">Judul</th>
+                        <th class="px-4 py-3">Penulis</th>
+                        <th class="px-4 py-3">Kategori</th>
+                        <th class="px-4 py-3 text-center">Stok</th>
+                        <th class="px-4 py-3 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr v-for="book in books.data" :key="book.id" class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-medium text-slate-800">{{ book.title }}</td>
+                        <td class="px-4 py-3 text-slate-600">{{ book.author }}</td>
+                        <td class="px-4 py-3 text-slate-600">{{ book.category?.name }}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="rounded-full px-2 py-0.5 text-xs font-semibold" 
+                                  :class="book.stock_available > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'">
+                                {{ book.stock_available }} / {{ book.stock_total }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <Link :href="route('admin.books.edit', book.id)" class="rounded bg-amber-500 px-3 py-1 text-xs font-medium text-white hover:bg-amber-600">Edit</Link>
+                            <button @click="deleteBook(book.id)" class="ml-2 rounded bg-rose-500 px-3 py-1 text-xs font-medium text-white hover:bg-rose-600">Hapus</button>
+                        </td>
+                    </tr>
+                    <tr v-if="books.data.length === 0">
+                        <td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data buku.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="mt-4 flex gap-2">
+            <template v-for="link in books.links" :key="link.label">
+                <Link v-if="link.url" :href="link.url" 
+                      class="px-3 py-1 bg-white border border-slate-200 rounded hover:bg-slate-50"
+                      :class="{ 'bg-indigo-500 text-white border-indigo-500 hover:bg-indigo-600': link.active }"
+                      v-html="link.label">
                 </Link>
-            </div>
-        </template>
-
-        <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    
-                    <!-- Notifikasi Sukses -->
-                    <div v-if="$page.props.flash?.success" class="mb-4 p-4 bg-green-100 text-green-700 rounded">
-                        {{ $page.props.flash.success }}
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-gray-100 border-b">
-                                    <th class="p-3">No</th>
-                                    <th class="p-3">Judul</th>
-                                    <th class="p-3">Penulis</th>
-                                    <th class="p-3">Kategori</th>
-                                    <th class="p-3">Stok (Tersedia/Total)</th>
-                                    <th class="p-3">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(book, index) in books.data" :key="book.id" class="border-b hover:bg-gray-50">
-                                    <td class="p-3">{{ index + 1 + (books.current_page - 1) * books.per_page }}</td>
-                                    <td class="p-3 font-semibold">{{ book.title }}</td>
-                                    <td class="p-3">{{ book.author }}</td>
-                                    <td class="p-3">{{ book.category?.name }}</td>
-                                    <td class="p-3">{{ book.stock_available }} / {{ book.stock_total }}</td>
-                                    <td class="p-3 flex gap-2">
-                                        <Link :href="route('admin.books.edit', book.id)" class="text-blue-600 hover:underline">Edit</Link>
-                                        <button @click="deleteBook(book.id)" class="text-red-600 hover:underline">Hapus</button>
-                                    </td>
-                                </tr>
-                                <tr v-if="books.data.length === 0">
-                                    <td colspan="6" class="text-center p-4 text-gray-500">Belum ada data buku.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Pagination -->
-                    <div class="mt-4 flex gap-2">
-                        <template v-for="link in books.links" :key="link.label">
-                            <Link v-if="link.url" :href="link.url" 
-                                  class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-                                  :class="{ 'bg-blue-500 text-white hover:bg-blue-600': link.active }"
-                                  v-html="link.label">
-                            </Link>
-                            <span v-else class="px-3 py-1 text-gray-400" v-html="link.label"></span>
-                        </template>
-                    </div>
-
-                </div>
-            </div>
+                <span v-else class="px-3 py-1 text-slate-400" v-html="link.label"></span>
+            </template>
         </div>
     </AuthenticatedLayout>
 </template>
