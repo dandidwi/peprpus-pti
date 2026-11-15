@@ -14,9 +14,8 @@ Sebelum mulai, pastikan PC lu sudah terinstall:
 
 ## Langkah 1: Clone Repository
 Buka terminal, lalu jalankan:
-git clone https://gitlab.com/Bimawahy/devops1.git
-cd devops1
-git checkout dandy
+git clone https://gitlab.com/dandy23/tugasdevops.git
+cd tugasdevops
 
 ---
 

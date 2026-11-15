@@ -27,7 +27,7 @@ Semua password user: `password123`
 - **Anggota**: `anggota1@perpus.test`
 
 ## Panduan Cepat
-1. Clone repo: `git clone https://gitlab.com/Bimawahy/devops1.git`
+1. Clone repo: `git clone https://gitlab.com/dandy23/tugasdevops.git`
 2. Ikuti panduan setup lengkap di **[SETUP.md](./SETUP.md)**.
 3. Jika error, baca **[TROUBLESHOOTING.md](./TROUBLESHOOTING.md)**.
 

@@ -86,7 +86,7 @@ Bagian **Pipeline**:
 
 - Definition: **Pipeline script from SCM**
 - SCM: **Git**
-- Repository URL: `https://gitlab.com/Bimawahy/devops1.git`
+- Repository URL: `https://gitlab.com/dandy23/tugasdevops.git`
 - Credentials: tambah **Username with password** (username GitLab, password = Personal Access Token `read_repository`).
 - Branch Specifier: `*/dandy` (untuk uji awal), ganti ke `*/main` setelah merge.
 - Script Path: `Jenkinsfile`
