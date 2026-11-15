@@ -1,0 +1,25 @@
+# Jenkins image khusus untuk CI Perpustakaan
+# Sudah terinstall: PHP 8.2 + ekstensi Laravel, Composer 2, Node.js 20, npm
+#
+# Build (Podman):  podman build -t perpus-jenkins:1.0 jenkins/
+# Build (Docker):  docker build -t perpus-jenkins:1.0 jenkins/
+
+FROM jenkins/jenkins:lts-jdk17
+
+USER root
+
+# PHP 8.2 + ekstensi yang dibutuhkan Laravel + Composer + Node 20
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl git unzip libzip-dev libpng-dev libonig-dev libxml2-dev \
+        sqlite3 libsqlite3-dev \
+        php8.2-cli php8.2-mbstring php8.2-xml php8.2-zip php8.2-gd php8.2-sqlite3 php8.2-curl php8.2-intl php8.2-bcmath \
+    && ln -sf /usr/bin/php8.2 /usr/local/bin/php \
+    && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+USER jenkins
+
+RUN php -v && composer --version && node -v && npm -v
