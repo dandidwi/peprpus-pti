@@ -14,11 +14,12 @@ services:
       DB_CONNECTION: mariadb
       DB_HOST: db
       DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE}
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE: ${DB_DATABASE:-perpustakaan_db}
+      DB_USERNAME: ${DB_USERNAME:-perpus_user}
+      DB_PASSWORD: ${DB_PASSWORD:-perpus_secret}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - perpus-net
 
@@ -41,15 +42,20 @@ services:
     container_name: perpus-mariadb
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
-      MARIADB_DATABASE: ${DB_DATABASE}
-      MARIADB_USER: ${DB_USERNAME}
-      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root_secret}
+      MARIADB_DATABASE: ${DB_DATABASE:-perpustakaan_db}
+      MARIADB_USER: ${DB_USERNAME:-perpus_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-perpus_secret}
     volumes:
       - mariadb_data:/var/lib/mysql
     ports:
       - "3306:3306"
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - perpus-net
 

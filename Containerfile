@@ -11,7 +11,13 @@ RUN apk add --no-cache \
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Copy entrypoint script & pastikan format line-ending LF (aman untuk Windows/Linux/Mac)
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN sed -i '1s/^\xEF\xBB\xBF//' /usr/local/bin/entrypoint.sh \
+    && sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh
+
 WORKDIR /var/www/html
 
-# Langsung jalankan php-fpm, tanpa entrypoint script
+ENTRYPOINT ["sh", "/usr/local/bin/entrypoint.sh"]
 CMD ["php-fpm"]
