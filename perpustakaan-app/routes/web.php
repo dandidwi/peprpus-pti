@@ -5,6 +5,7 @@ use App\Http\Controllers\Anggota\LoanController as AnggotaLoanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BookController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\LoanController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,7 @@ Route::middleware(['auth', 'role:anggota'])->prefix('anggota')->name('anggota.')
 Route::middleware(['auth', 'role:admin,pustakawan'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::resource('books', BookController::class);
+    Route::resource('categories', CategoryController::class);
     Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
     Route::post('loans', [LoanController::class, 'store'])->name('loans.store');
     Route::patch('loans/{loan}/return', [LoanController::class, 'returnBook'])->name('loans.return');
