@@ -1,14 +1,10 @@
 <script setup>
-import { ref, computed } from 'vue';
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
-import Dropdown from '@/Components/Dropdown.vue';
-import DropdownLink from '@/Components/DropdownLink.vue';
+import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
-
-const showingNavigationDropdown = ref(false);
+const isAdmin = computed(() => ['admin', 'pustakawan'].includes(user.value?.role));
 </script>
 
 <template>
@@ -23,24 +19,43 @@ const showingNavigationDropdown = ref(false);
             </div>
             
             <nav class="flex-1 space-y-1 p-3">
-                <!-- Menu Dashboard -->
-                <Link :href="route('admin.dashboard')" 
-                      class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
-                      :class="route().current('admin.dashboard') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
-                    <span class="text-lg">🏠</span> Dashboard
-                </Link>
-                
-                <!-- Menu Buku -->
-                <Link :href="route('admin.books.index')" 
-                      class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
-                      :class="route().current('admin.books.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
-                    <span class="text-lg">📖</span> Data Buku
-                </Link>
-                <Link :href="route('admin.loans.index')" 
-                      class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
-                      :class="route().current('admin.loans.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
-                    <span class="text-lg">🔄</span> Peminjaman
-                </Link>
+                <!-- Menu Admin & Pustakawan -->
+                <template v-if="isAdmin">
+                    <Link :href="route('admin.dashboard')" 
+                          class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
+                          :class="route().current('admin.dashboard') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
+                        <span class="text-lg">🏠</span> Dashboard
+                    </Link>
+                    <Link :href="route('admin.books.index')" 
+                          class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
+                          :class="route().current('admin.books.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
+                        <span class="text-lg">📖</span> Data Buku
+                    </Link>
+                    <Link :href="route('admin.loans.index')" 
+                          class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
+                          :class="route().current('admin.loans.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
+                        <span class="text-lg">🔄</span> Peminjaman
+                    </Link>
+                </template>
+
+                <!-- Menu Anggota -->
+                <template v-else>
+                    <Link :href="route('anggota.dashboard')" 
+                          class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
+                          :class="route().current('anggota.dashboard') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
+                        <span class="text-lg">🏠</span> Dashboard
+                    </Link>
+                    <Link :href="route('anggota.books.index')" 
+                          class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
+                          :class="route().current('anggota.books.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
+                        <span class="text-lg">📚</span> Katalog Buku
+                    </Link>
+                    <Link :href="route('anggota.loans.index')" 
+                          class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition"
+                          :class="route().current('anggota.loans.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100 hover:bg-indigo-800'">
+                        <span class="text-lg">🔄</span> Riwayat Pinjam
+                    </Link>
+                </template>
             </nav>
         </aside>
 
