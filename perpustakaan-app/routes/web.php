@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Anggota\BookController as AnggotaBookController;
+use App\Http\Controllers\Anggota\LoanController as AnggotaLoanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BookController;
@@ -34,18 +36,16 @@ Route::middleware(['auth', 'role:anggota'])->prefix('anggota')->name('anggota.')
     Route::get('/dashboard', function () {
         return Inertia::render('Anggota/Dashboard');
     })->name('dashboard');
+
+    Route::get('/books', [AnggotaBookController::class, 'index'])->name('books.index');
+    Route::post('/books/{book}/borrow', [AnggotaBookController::class, 'borrow'])->name('books.borrow');
+    Route::get('/loans', [AnggotaLoanController::class, 'index'])->name('loans.index');
 });
 
 // Route admin & pustakawan
 Route::middleware(['auth', 'role:admin,pustakawan'])->prefix('admin')->name('admin.')->group(function () {
-    
-    // Dashboard
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-
-    // CRUD Buku
     Route::resource('books', BookController::class);
-
-    // Peminjaman (Sirkulasi)
     Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
     Route::post('loans', [LoanController::class, 'store'])->name('loans.store');
     Route::patch('loans/{loan}/return', [LoanController::class, 'returnBook'])->name('loans.return');
