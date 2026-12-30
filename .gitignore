@@ -1,0 +1,26 @@
+# Dependensi & artefak build
+node_modules/
+vendor/
+
+# Environment & secret (JANGAN pernah commit)
+.env
+.env.*
+!.env.example
+
+# Build & cache
+perpustakaan-app/public/build/
+perpustakaan-app/storage/*.key
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Container lokal
+*.pid
+
+# Output tool repomix (berisi salinan seluruh proyek, termasuk secret)
+repomix-output.xml

@@ -1,0 +1,26 @@
+# Jangan kirim ke context build
+.git
+.gitignore
+.gitlab-ci.yml
+Jenkinsfile
+jenkins/
+README.md
+SETUP.md
+TROUBLESHOOTING.md
+repomix-output.xml
+
+# Dependensi (di-install ulang di container)
+perpustakaan-app/node_modules/
+perpustakaan-app/vendor/
+
+# Environment & secret
+.env
+.env.*
+!.env.example
+
+# Log & cache
+*.log
+perpustakaan-app/storage/logs/
+perpustakaan-app/storage/framework/cache/
+perpustakaan-app/storage/framework/sessions/
+perpustakaan-app/storage/framework/views/

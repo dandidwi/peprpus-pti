@@ -1,0 +1,36 @@
+# Jenkins lokal untuk CI proyek Perpustakaan
+#
+# LANGKAH 1 - Build image custom (sekali saja, atau ulang bila Containerfile berubah):
+#   podman build -t perpus-jenkins:1.0 jenkins/      # Podman
+#   docker build -t perpus-jenkins:1.0 jenkins/      # Docker
+#
+# LANGKAH 2 - Jalankan:
+#   podman compose -f jenkins/jenkins-compose.yaml up -d
+#   docker compose -f jenkins/jenkins-compose.yaml up -d
+#
+# Buka: http://localhost:8080
+# Password admin awal:
+#   podman exec perpus-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+#   docker exec perpus-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+services:
+  jenkins:
+    image: perpus-jenkins:1.0
+    build:
+      context: .
+      dockerfile: jenkins/Containerfile
+    container_name: perpus-jenkins
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # Opsional: hanya perlu jika pipeline nanti menjalankan docker/podman build.
+      # Linux + Podman (rootless):
+      # - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock
+      # Linux + Docker:
+      # - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
