@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Anggota\BookController as AnggotaBookController;
+use App\Http\Controllers\Anggota\DashboardController as AnggotaDashboardController;
 use App\Http\Controllers\Anggota\LoanController as AnggotaLoanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -34,9 +35,7 @@ Route::get('/dashboard', function () {
 
 // Route anggota
 Route::middleware(['auth', 'role:anggota'])->prefix('anggota')->name('anggota.')->group(function () {
-    Route::get('/dashboard', function () {
-        return Inertia::render('Anggota/Dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', AnggotaDashboardController::class)->name('dashboard');
 
     Route::get('/books', [AnggotaBookController::class, 'index'])->name('books.index');
     Route::post('/books/{book}/borrow', [AnggotaBookController::class, 'borrow'])->name('books.borrow');
